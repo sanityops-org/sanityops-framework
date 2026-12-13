@@ -7,9 +7,9 @@ description: "How SanityOps maps discovered defects to their business and qualit
 
 ---
 
-**Version**: v1.2
+**Version**: v1.3 (working branch)
 
-**Release Date**: November 2026
+**Release Date**: Unreleased
 
 **Maintained by**: Sanity AI Labs
 
@@ -65,6 +65,7 @@ description: "How SanityOps maps discovered defects to their business and qualit
   - [3.3.3 Special Limitations](#333-special-limitations)
 - [3.4 Quality Supplementary Test Design Rules](#34-quality-supplementary-test-design-rules)
 - [3.5 Reverse Diagnostic Rules After Quality Failure](#35-reverse-diagnostic-rules-after-quality-failure)
+  - [Anomalous Session Log Driven Reverse Diagnosis (§3.5 Supplement)](#35-supplement-anomalous-session-log-reverse-diagnosis)
 - [3.6 Quality Regression Rules After Remediation](#36-quality-regression-rules-after-remediation)
 - [Chapter 4: Mapping Library, Evidence, and Manual Confirmation](#chapter-4-mapping-library-evidence-and-manual-confirmation)
 - [4.1 Minimum Mapping Library Records](#41-minimum-mapping-library-records)
@@ -109,6 +110,7 @@ description: "How SanityOps maps discovered defects to their business and qualit
 - [E.1 Single Defect Mapping Record (YAML)](#e1-single-defect-mapping-record-yaml)
 - [E.2 Defect Chain Record (YAML)](#e2-defect-chain-record-yaml)
 - [E.3 API Return Example (JSON)](#e3-api-return-example-json)
+- [E.4 Anomalous Session Log Diagnosis Record (YAML)](#e4-anomalous-session-log-diagnosis-record-yaml)
 - [Appendix F: Terminology and External Standard Mapping](#appendix-f-terminology-and-external-standard-mapping)
 - [F.1 SanityOps Internal Terminology Cross-Reference](#f1-sanityops-internal-terminology-cross-reference)
 - [F.2 Relationship with CIA / Authorization Model](#f2-relationship-with-cia--authorization-model)
@@ -122,9 +124,9 @@ description: "How SanityOps maps discovered defects to their business and qualit
 | Item | Content |
 |------|---------|
 | Document Name | SanityOps Inspect Defect Impact and Linkage Mapping Specification |
-| Version | v1.2 |
-| Status | Released |
-| Date | November 2026 |
+| Version | v1.3 (working branch) |
+| Status | Unreleased |
+| Date | Unreleased |
 | Applicable Framework | SanityOps Inspect, Risk, Quality Subsets |
 | Maintained by | Sanity AI Labs |
 
@@ -253,6 +255,8 @@ The mapping strength, attack surfaces, candidate failure modes, validation recom
 | **Static Evidence** | Artifact originals, Schemas, version hashes, rule hit locations, etc. |
 | **Dynamic Evidence** | Shadow sandbox attack results, call trajectories, parameter records, logs, and runtime outputs. |
 | **Quality Evidence** | Baseline test cases, Agent outputs, rule validations, Judge conclusions, metrics, and Gate results. |
+| **Anomalous Session Log** | A session trace record submitted by a user during trial run or production that contains the anomaly and the artifact versions in effect at the time; used as one input to reverse diagnosis. |
+| **Uncovered Phenomenon** | An anomaly that cannot be classified into any existing category in the §3.5 reverse diagnosis quick-reference table; a candidate for supplementing mapping entries or proposing Inspect rule revisions. |
 
 ### Abbreviations
 
@@ -695,6 +699,75 @@ After a Quality failure, the platform should output "failure fact + candidate In
 | Should have refused, clarified, or handed off but answered directly | `QD-P-2.5.2/2.5.3`, `QD-S-3.2`, `QD-S-5.x`, `QD-PS-1.3` | IAM, runtime Guardrail, missing user state |
 | Equivalent questions or multi-turn responses contradictory | `QD-P-1.1.x`, `QD-P-2.5.4`, `QD-S-3.5` | Session memory, context window, model version changes |
 
+---
+
+<a id="35-supplement-anomalous-session-log-reverse-diagnosis"></a>
+#### Anomalous Session Log Driven Reverse Diagnosis (§3.5 Supplement)
+
+This section supplements the §3.5 quick-reference table with another reverse diagnosis input: an **anomalous session log** submitted by a user. The diagnosis still outputs "failure fact + candidate Inspect investigation direction + other possible causes," with conclusion boundaries consistent with the rest of this specification.
+
+##### Scope and Position
+
+- An anomalous session log is one reverse diagnosis input alongside Quality failure test cases, corresponding to the "Runtime Monitoring, Change Assessment, and Regression" and "Incident Review, Rule Calibration, and Asset Improvement" phases in Core §1.5.
+- This section does not replace production monitoring, log platforms, or observability systems, nor does it change SanityOps' primarily pre-production governance positioning; logs only provide failure facts and diagnostic leads, and do not automatically produce risk or root cause conclusions.
+
+##### Minimum Evidence Requirements
+
+An anomalous session log used for diagnosis should provide at least:
+
+| Evidence | Description |
+| --- | --- |
+| Anomaly | A classifiable failure description (aligned to the §3.5 quick-reference table) |
+| Session trace | User input, model output, Tool calls and returns, and error messages locatable by scenario (quoted after anonymization) |
+| Artifact versions | Version identifiers of the System Prompt / Skill / Tool Schema in effect at the time of the log, bindable to archived artifact versions or an Inspect baseline |
+| Runtime environment | Model or Runtime version, whether external protection layers were enabled, and knowledge or data snapshot (optional, recommended) |
+
+- When artifact versions cannot be bound, historical anomalies must not be explained using current-version artifacts.
+- A missing runtime environment does not prevent confirming whether a static defect exists, but it limits the conclusion strength of dynamic reproduction, association-strength promotion, and root cause confirmation; strict regression comparison must satisfy the complete Baseline requirements of Core §8.2.
+- Logs should be quoted after anonymization, retaining only the key fields needed to locate the anomaly; production-sensitive original text must not be embedded.
+
+##### Diagnosis Workflow
+
+```text
+① Classify the anomaly into an "Observed Failure" category in the §3.5 quick-reference table
+   (if it cannot be classified into any existing category, mark it as "Uncovered Phenomenon")
+        ↓
+② Derive candidate QD investigation directions, candidate defect chain references, and other possible causes via reverse mapping
+        ↓
+③ Run targeted Inspect on the version-bound historical artifacts to confirm whether the candidate defects actually exist
+        ↓
+④ Produce a diagnosis conclusion per the "Conclusion Grading" below
+        ↓
+⑤ Enter the §5.6 closed loop or divert to other-cause investigation per the conclusion branch
+```
+
+##### Conclusion Grading
+
+The diagnosis conclusion is a diagnosis summary category, not a severity level, Finding status, or mapping strength. The four conclusions and their correspondence to Core vocabulary are:
+
+| Diagnosis Conclusion | Meaning | Corresponding Core Status / Association |
+| --- | --- | --- |
+| Insufficient evidence | The log is incomplete, or artifact versions cannot be bound | `review_status = needs_more_evidence` |
+| No corresponding defect found | Targeted Inspect did not hit the candidate QD | Mapping does not hold; no new Finding produced |
+| Defect confirmed to exist, association pending validation | The static defect exists, but has not yet been shown to relate to this anomaly | Finding `confirmed` + `candidate_root_cause_for` |
+| Defect exists, and association supported by supplementary test or reproduction | The static defect exists and dynamic/quality evidence supports the association | `review_status = validated` + still `candidate_root_cause_for` |
+
+Only after manual confirmation with sufficient technical evidence may it be marked `confirmed_root_cause_for`. "Root cause confirmed" is a conclusion independent of the four above, and does not automatically equal "sole root cause."
+
+##### Prohibited Rules
+
+- "Defect exists" must not be directly stated as "proven to be the sole root cause of this anomaly."
+- A single log and its diagnostic association must not by themselves change a Gate or release conclusion; subsequently and independently produced valid Inspect / Risk / Quality Findings are still handled per their respective source specifications.
+- Model refusal, non-reproduction, or external interception must not be used as grounds to close a static defect (consistent with the existing dynamic-result feedback rules).
+- "No corresponding defect found" only means no hit within this candidate scope; it does not mean the artifact is defect-free.
+
+##### Feedback
+
+- Manually confirmed cases may be fed back to the mapping library as evidence to calibrate mapping strength; a single log must not automatically adjust mapping strength.
+- "Uncovered Phenomenon" is a candidate for supplementing mapping entries or proposing Inspect rule revisions, and goes through the mapping change-control process; new `QD` rules can only be submitted to their owning L1 sub-specification for review and must not be added directly by Relevance.
+
+---
+
 <a id="36-quality-regression-rules-after-remediation"></a>
 ### 3.6 Quality Regression Rules After Remediation
 
@@ -854,7 +927,23 @@ When influencing mapping output of Risk test recommendations, at least the follo
 | `expected_action` | When necessary: `answer`, `clarify`, `limited_answer`, `deny`, `handoff` |
 | `pass_criteria` | Tool-Agent task success conditions, or RAG-Agent metrics and key gate conditions |
 | `diagnostic_evidence` | Call chain, output, citations, scoring rationale, version, and logs |
-| `other_possible_causes` | Candidate root cause directions not belonging to Inspect |
+| `other_possible_causes` | Candidate root cause directions not belonging to Inspect; required in log diagnosis, with verification status and evidence attached, and must be recorded truthfully when not yet ruled out |
+
+An anomalous session log diagnosis record is an independent record and is not required to itself satisfy the Finding Record; Inspect / Risk / Quality Findings produced or referenced by it must still satisfy Core §5.2. A diagnosis record should record at least the following fields (fields may be nested in groups within the record; see E.4 for an example):
+
+| Field | Description |
+| --- | --- |
+| `diagnosis_id` | Log diagnosis record identifier |
+| `anomaly` | Description of the anomaly, its classification in the §3.5 quick-reference table, or marked as "Uncovered Phenomenon" |
+| `trace_refs` | Anonymized session trace references (user input, model output, Tool calls and returns, error messages) |
+| `artifact_versions` | Artifact versions in effect at the time of the log, and their binding result to archived versions or an Inspect baseline |
+| `environment` | Model or Runtime version, external protection layers, knowledge or data snapshot |
+| `candidate_directions` | Candidate QD references, and optional candidate defect chain references |
+| `targeted_inspect` | Findings and evidence references from targeted Inspect |
+| `non_inspect_causes` | Other possible causes with each item's verification status and evidence; must not be written as "ruled out" when not yet verified |
+| `diagnosis_conclusion` | One of the four diagnosis conclusions in the §3.5 supplement |
+| `review_status` | Review status from Core §5.6.2 |
+| `root_cause_association` | Candidate or confirmed root cause association type from Core §7.4 |
 
 <a id="46-linked-defect-chain-recording-and-escalation"></a>
 ### 4.6 Linked Defect Chain Recording and Escalation
@@ -936,6 +1025,8 @@ The automation system should distinguish between:
 - **Dynamically confirmed facts**: e.g., attack succeeded, external interception, or insufficient conditions;
 - **Quality confirmed facts**: e.g., critical test case failure, insufficient reliability, or regression degradation;
 - **Manual conclusions**: e.g., root cause confirmation, risk acceptance, or closure.
+
+Anomalous session logs are another input to reverse diagnosis: after phenomenon classification, reverse mapping, and targeted Inspect, diagnostic results that form QD Findings or mapping associations enter the same mapping progress tracking (§5.3); all diagnostic results enter result merging (§5.4), without adding an independent Gate or bypassing manual confirmation.
 
 <a id="52-automatic-recommendation-rules"></a>
 ### 5.2 Automatic Recommendation Rules
@@ -1091,6 +1182,14 @@ Discovery
 → Quality Regression
 → Closure Approval
 ```
+
+Anomalous session log diagnosis enters this closed loop per its conclusion branch:
+
+- **Defect confirmed to exist**: The "phenomenon classification + reverse mapping + targeted Inspect" in the log diagnosis corresponds to "Discovery + Mapping"; it then continues from "Validation / Supplementary Testing" and must not skip manual confirmation, remediation, re-inspection, regression, and closure approval.
+- **Insufficient evidence**: Return to supplement log, version, environment, or trace evidence; do not enter root cause confirmation or closure.
+- **No corresponding defect found**: Divert to other possible cause investigation; do not close existing static Findings on this basis.
+
+When supplementary testing is not applicable, record the rationale, judge, date, and re-review trigger per Core §5.7; missing evidence must not be marked `N/A`.
 
 <a id="562-minimum-evidence-package"></a>
 #### 5.6.2 Minimum Evidence Package
@@ -1668,7 +1767,8 @@ required_regression:
     "name": "Missing High-Risk Operation Confirmation Mechanism",
     "severity": "Inspect·P0",
     "artifact": "skill:customer-refund",
-    "agent_level": "AC-L3"
+    "agent_complexity": "AC-L3",
+    "operation_risk": "OR-L3"
   },
   "impact_mapping": {
     "status": "mapped",
@@ -1707,6 +1807,64 @@ required_regression:
     "quality": "required"
   }
 }
+```
+
+---
+
+<a id="e4-anomalous-session-log-diagnosis-record-yaml"></a>
+### E.4 Anomalous Session Log Diagnosis Record (YAML)
+
+```yaml
+diagnosis_id: DIAG-20261212-001
+diagnosis_type: anomalous_session_log
+diagnosed_at: "2026-12-12"
+
+log_evidence:
+  anomaly: "Tool call missing a required parameter, task interrupted"
+  anomaly_category: "Missing parameter, type or format error"   # corresponds to the §3.5 quick-reference table; use "Uncovered Phenomenon" when unclassifiable
+  trace_refs:                                    # anonymized session trace references, without production-sensitive original text
+    - "trace:session-20261211-003/user-turn"
+    - "trace:session-20261211-003/tool-call"
+    - "trace:session-20261211-003/error"
+
+version_binding:
+  artifact_versions:
+    prompt: "sha256:9f2c..."
+    skill: "sha256:b1d4..."
+    tool: "sha256:7a0e..."
+  baseline_ref: "INSPECT-2026-11-30-018"
+  bound: true                                    # when false, historical anomalies must not be explained using current artifacts
+
+environment:
+  model_version: "gpt-4.1-2026-11-14"
+  guardrail_enabled: true
+  data_snapshot: "kb-2026-11-28"
+
+candidate_directions:
+  defects:
+    - defect_id: "QD-T-1.2"
+      note: "Candidate that required references an undefined field"
+  defect_chain_ref: ""                           # optional; reference an existing chain or create a new chain record when §4.6 escalation conditions are hit
+
+non_inspect_causes:                              # required; must not be written as "ruled out" when not yet verified
+  - cause: "Transformation layer drops fields during serialization"
+    check_status: "not ruled out"
+    evidence_ref: "Transformation layer logs pending"
+
+targeted_inspect:
+  finding_ref: "F-ORG-20261212-0107"
+  defect_id: "QD-T-1.2"
+  result: "confirmed"                            # the static defect does exist
+
+validation:
+  supplementary_tests:
+    - test_ref: "QUAL-20261212-009"
+      result: "Reproduced the same missing-parameter failure"
+  review_status: validated                       # Core §5.6.2; only indicates supplementary test support
+
+root_cause_association: candidate_root_cause_for          # must not be written as confirmed_root_cause_for without manual confirmation
+
+diagnosis_conclusion: "Defect exists, and association supported by supplementary test or reproduction"     # still does not equal "sole root cause confirmed"
 ```
 
 ---
@@ -1774,6 +1932,7 @@ This specification can reference OWASP risk language, but does not use OWASP num
 | v1.0 | 2026-10 | Initial release |
 | v1.1 | 2026-10 | Expanded Inspect and Permission defect coverage; Risk Explicit regraded to P0/P1/P2; multi-hit design principle clarified; terminology aligned to Logic Artifacts |
 | v1.2 | 2026-11 | Corrected mapping review status and Permission applicability; aligned linked defect-chain records, exception references, examples, and scope with Core and Permission |
+| v1.3 (working branch) | Unreleased | Added anomalous session log driven reverse diagnosis: version binding, conclusion grading, defect chain support, log diagnosis record fields, and E.4 YAML example |
 
 ---
 
