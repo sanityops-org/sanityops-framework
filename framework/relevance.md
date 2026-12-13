@@ -1936,10 +1936,10 @@ This specification can reference OWASP risk language, but does not use OWASP num
 
 ---
 
-**The SanityOps Inspect Defect Impact and Linkage Mapping Specification v1.2 main text and appendices are now complete.**
+**The SanityOps Inspect Defect Impact and Linkage Mapping Specification v1.3 (working branch) main text and appendices are documented above.**
 
 ---
 
 © 2026 Sanity AI Labs. Licensed under Creative Commons Attribution-ShareAlike 4.0 International.
 https://www.sanityops.org  ·  hello@sanityops.org
-v1.2  ·  November 2026
+v1.3 (working branch)  ·  Unreleased

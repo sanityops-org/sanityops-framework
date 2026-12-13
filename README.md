@@ -211,6 +211,7 @@ Terms appearing in this document such as logical artifact, Prompt / Skill / Tool
 
 **v1.3 · January 2027**
 
+- 🔜 Anomalous session log driven reverse diagnosis (Relevance)
 - 🔜 DMC 1.0 derivative model capability evaluation and optimization method
 
 **v2.0 · March 2027**
