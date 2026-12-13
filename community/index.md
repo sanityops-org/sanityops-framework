@@ -9,7 +9,7 @@ Join the SanityOps community. Get hands-on with the tools, explore worked sample
 
 ## Resources
 
-- [Try the Tools](/framework/try-the-tools) — Openness overview and tooling entry points: the open-source inspection skill and Inspect CLI (Inspect + Risk Explicit), plus the Risk Implicit and Quality SaaS demos and self-hosted deployment options
+- [Try the Tools](/framework/try-the-tools) — Openness overview and tooling entry points: the open-source inspection skill and the Inspect CLI, plus the Risk Implicit and Quality SaaS demos and self-hosted deployment options
 - [Samples](/samples/) — Worked Logic Artifacts and defect inspection reports produced by the SanityOps tools
 - [FAQ](/framework/FAQ) — Answers to common questions for AI service managers, developers, operators, and security teams, with sources cited from the official specifications
 

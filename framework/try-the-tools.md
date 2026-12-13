@@ -23,17 +23,17 @@ description: "Hands-on guide to the SanityOps tools, Defect Inspector and Risk S
 
 ## Inspect — Open-Source Tooling, Free for Everyone
 
-Inspect ships as two open-source entry points that use the same inspection engine and methodology: an inspector skill executed by a host agent, and a CLI for command-line workflows. The CLI additionally synchronizes artifacts to the SanityOps Platform when configured. Neither tool repairs artifacts or runs Risk Implicit or runtime Quality; those capabilities live on the Platform.
+Inspect ships as two open-source entry points that deliver the same inspection capability — Inspect (Prompt / Skill / Tool / Cross / Permission), Risk Explicit, and draft code-contract checks, plus an optional Relevance forward-mapping pass: an inspector skill executed by a host agent, and a CLI for command-line workflows. The CLI's only additional capability is extracting logic-artifact versions per your configuration and synchronizing them with the SanityOps Platform. Neither tool repairs artifacts or runs Risk Implicit or runtime Quality; those capabilities live on the Platform.
 
 ### `sanityops-inspector` skill (CC BY-SA 4.0)
 
-A report-only inspection skill applied by your host model. It uses the same inspection engine, methodology, and condensed rule set as the CLI — a subset of the full specification — and neither open-source tool runs Risk Implicit or runtime Quality, nor repairs artifacts. Use the CLI below for a command-line workflow or optional Platform synchronization.
+A report-only inspection skill applied by your host model. It uses the same inspection capability as the CLI, applying a condensed rule set that is a subset of the full specification, covering Inspect (Prompt / Skill / Tool / Cross / Permission), Risk Explicit, and draft code-contract checks. It never repairs artifacts and does not run Risk Implicit or runtime Quality. After delivering `report.md`, it offers an optional Relevance pass (forward mapping only), which runs only on confirmation. Use the CLI below for a command-line workflow or optional Platform synchronization.
 
 - **GitHub Repository**: [sanityops-inspector](https://github.com/sanityops-org/sanityops-inspector) — CC BY-SA 4.0
 
 **How to use it**: in Claude Code, add the marketplace and install the plugin —
 `/plugin marketplace add sanityops-org/sanityops-inspector` then `/plugin install sanityops-inspector@sanityops`.
-For any other agent, `git clone` the repository and load **both** skills from `plugins/sanityops-inspector/skills/` — `sanityops-extract-only/` (extraction layer) and `sanityops-inspect-only/` (seven-stage inspector) — as skills, or paste `SKILL.md` and the reference checklists in as instructions. Then provide the artifacts to inspect, their tier declarations, and a version label; the skill runs its seven-stage flow and emits the report.
+For any other agent, `git clone` the repository and install the complete `plugins/sanityops-inspector/skills/sanityops-inspector/` folder — including its bundled `components/` directory — as a single skill. Do not install or invoke the components separately. Then point it at your artifacts and use the `inspector` trigger word; extraction and inspection run in one sequential pass and emit `report.md`, after which the optional Relevance pass is offered. A run emits `report.md` and an extraction intermediate (`{input_basename}.ir.md`); the optional Relevance pass writes `impact-report.md` only after you confirm.
 
 ### Inspect CLI (Apache 2.0)
 
@@ -41,9 +41,9 @@ The Inspect CLI is fully open source, allowing the community to freely use, audi
 
 - **GitHub Repository**: [sanityops-cli](https://github.com/sanityops-org/sanityops-cli) — Apache 2.0
 
-- **Use Case**: Static defect inspection of **Logic Artifacts** (System Prompt / Skill / Tool Schema), their cross-artifact relationships, and Permission — plus **Risk Explicit** checks, suitable for local development or CI/CD integration.
+- **Use Case**: The same inspection capability as the inspector skill — Inspect (System Prompt / Skill / Tool Schema, their cross-artifact relationships, and Permission), **Risk Explicit**, and draft code-contract checks, plus an optional Relevance forward-mapping pass — suitable for local development or CI/CD integration.
 
-- **Note**: The open-source CLI uses the same inspection engine, methodology, and condensed rule set as the inspector skill — a subset of the full specification — report-only, no remediation. Its only additional capability is optional synchronization with the SanityOps Platform. Risk Implicit, Quality evaluation, remediation, and the version-level evidence chain are delivered on the Platform.
+- **Note**: The open-source CLI delivers the same capability as the inspector skill — Inspect (including Permission), Risk Explicit, draft code-contract checks, and the optional Relevance forward-mapping pass — report-only, no remediation. Its only additional capability is extracting logic-artifact versions per your configuration and synchronizing them with the SanityOps Platform. Risk Implicit, Quality evaluation, remediation, and the version-level evidence chain are delivered on the Platform.
 
 ### Install
 
@@ -116,7 +116,7 @@ Artifact entries accept any plaintext format (`.md`, `.json`, `.py`, `.ts`, ...)
 sanityops-cli inspect
 ```
 
-Every run executes the complete seven-stage inspection flow shared with the inspector skill across all configured artifacts — there is no CLI-only depth parameter to tune.
+Every run executes the complete inspection flow shared with the inspector skill across all configured artifacts — there is no CLI-only depth parameter to tune.
 
 Add `--skip-defect-check` to scan and upload artifacts without running the defect analysis, `--config <path>` to use a config file elsewhere, and `--model` / `--provider` to override the model for one run.
 
@@ -124,7 +124,7 @@ Add `--skip-defect-check` to scan and upload artifacts without running the defec
 
 | Mode | What you need | What happens |
 | --- | --- | --- |
-| **Local only** | An LLM API key in `model.api_key` | Inspect (including Permission) and Risk Explicit run entirely on your machine. No account and no upload required. |
+| **Local only** | An LLM API key in `model.api_key` | The full inspection capability — Inspect (including Permission), Risk Explicit, draft code-contract checks, and the optional Relevance pass — runs entirely on your machine. No account and no upload required. |
 | **As a Platform client** | An LLM API key in `model.api_key` + a Platform API key in `server.api_key` | Checks still run locally; your Logic Artifacts are synchronized to a Platform project as a new version, where the remaining capabilities are delivered. |
 
 Both modes require your own LLM API key — connecting to the Platform only adds artifact synchronization; the model is never run by the Platform.
@@ -168,7 +168,7 @@ The Risk Scanner's implicit-validation capability and the Quality Evaluator are 
 
 ## Why Are Inspect, Risk, and Quality Unified into the SanityOps Platform?
 
-The Inspect ruleset and CLI are open source — you can use them independently for static defect and explicit-risk checking. Risk Implicit and Quality can likewise be adopted as standalone capabilities. The methodology behind all three is fully decoupled: **you can use just one, or combine them freely.**
+The Inspect ruleset and CLI are open source — you can use them independently for static defect, explicit-risk, and draft code-contract checking, plus Relevance forward mapping. Risk Implicit and Quality can likewise be adopted as standalone capabilities. The methodology behind all three is fully decoupled: **you can use just one, or combine them freely.**
 
 Within the SanityOps Platform, however, we integrate all three into a unified system, for the following reasons:
 

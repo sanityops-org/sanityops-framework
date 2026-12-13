@@ -29,7 +29,7 @@ description: "Frequently asked questions about the SanityOps framework, its conc
 
 2. **Composition**: Three loosely coupled professional systems — Inspect (defect inspection), Risk (risk audit and dynamic validation), and Quality (quality assessment) — connected by Relevance, which maps defects → risk/quality.
 
-3. Delivery forms are the open-source Framework specification (CC BY-SA 4.0) + tools (the `sanityops-inspector` skill and the Inspect CLI are open source; Risk/Quality are commercial SaaS / self-hosted).
+3. Delivery forms are the open-source Framework specification (CC BY-SA 4.0) + tools (the `sanityops-inspector` skill and the Inspect CLI are open source; Risk Implicit and Quality are commercial SaaS / self-hosted).
 
 4. **What it is not**: It does not replace IAM, network/backend security, production monitoring, model fine-tuning, or data governance; it cannot guarantee that Agents governed by SanityOps are absolutely secure or completely correct; and the conclusions of each system cannot substitute for one another (e.g., "Inspect PASS ≠ Security PASS").
 
@@ -391,7 +391,7 @@ They must not be conflated: the four answer different questions and must carry t
 
 - [try-the-tools.md](./try-the-tools.md) "Why Are Inspect, Risk, and Quality Unified into the SanityOps Platform?" (use just one, or combine freely)
 - [core.md](./core.md) 10.1 (phased adoption), 10.2 (implementation stages)
-- [overview.md](./overview.md) "Framework and Platform" (Inspect CLI open source, Risk/Quality commercial)
+- [overview.md](./overview.md) "Framework and Platform" (Inspect CLI open source, Risk Implicit and Quality commercial)
 
 ### 4.3 Mapping and Correlation
 
@@ -575,7 +575,7 @@ Therefore, the Guardrail as a "shallow, fast, last layer" defense-in-depth is ne
 
 ### Q49. How does the SanityOps Platform upload Logic Artifacts?
 
-**Answer**: Onboarding Logic Artifacts is done via the CLI: `sanityops-cli init` generates `.sanityops/inspect_config.yaml` (fill in artifact paths and LLM credentials), and `sanityops-cli inspect` scans locally; you can optionally connect to the Platform (`sanityops-cli config server.api_key`), and the scanned artifacts are then pushed to the Platform project as a new version. The README also mentions "near-real-time synchronization with Git". Risk/Quality checks are provided only by the Platform (SaaS / self-hosted), not in the open-source CLI.
+**Answer**: Onboarding Logic Artifacts is done via the CLI: `sanityops-cli init` generates `.sanityops/inspect_config.yaml` (fill in artifact paths and LLM credentials), and `sanityops-cli inspect` scans locally; you can optionally connect to the Platform (`sanityops-cli config server.api_key`), and the scanned artifacts are then pushed to the Platform project as a new version. The README also mentions "near-real-time synchronization with Git". Risk Implicit and Quality checks are provided only by the Platform (SaaS / self-hosted), not in the open-source CLI.
 
 **Source**:
 
@@ -584,7 +584,7 @@ Therefore, the Guardrail as a "shallow, fast, last layer" defense-in-depth is ne
 
 ### Q50. Is SanityOps open source?
 
-**Answer**: SanityOps adopts a layered open-source strategy: the core Framework specification (11 sub-specifications: Inspect/Risk/Quality/Relevance/Core) is open source under CC BY-SA 4.0; two inspection tools are open source — the `sanityops-inspector` skill (CC BY-SA 4.0), a report-only entry point executed by a host agent, and the Inspect CLI (Apache 2.0), which uses the same inspection engine and methodology and additionally supports optional Platform synchronization. The Platform — including Inspect, Risk, and Quality — is not open source (closed-source SaaS / self-hosted), but enterprise customers under specific contractual conditions can obtain code-review access under NDA.
+**Answer**: SanityOps adopts a layered open-source strategy: the core Framework specification (11 sub-specifications: Inspect/Risk/Quality/Relevance/Core) is open source under CC BY-SA 4.0; two inspection tools are open source — the `sanityops-inspector` skill (CC BY-SA 4.0), a report-only, single-entry inspector executed by a host agent that covers Inspect (including Permission), Risk Explicit, and draft code-contract checks, with optional Relevance forward mapping, and the Inspect CLI (Apache 2.0), which delivers the same inspection capability as the skill — Inspect (including Permission), Risk Explicit, and draft code-contract checks, with optional Relevance forward mapping — and additionally extracts logic-artifact versions per your configuration for optional Platform synchronization. The Platform — including Inspect, Risk, and Quality — is not open source (closed-source SaaS / self-hosted), but enterprise customers under specific contractual conditions can obtain code-review access under NDA.
 
 **Source**:
 
@@ -593,7 +593,7 @@ Therefore, the Guardrail as a "shallow, fast, last layer" defense-in-depth is ne
 
 ### Q51. How does SanityOps charge?
 
-**Answer**: The Framework specification is free and open source (CC BY-SA 4.0); two inspection tools are open source — the `sanityops-inspector` skill (CC BY-SA 4.0) and the Inspect CLI (Apache 2.0) — both run on your own model credentials at no charge; the commercial full-featured version (Defect Inspector, Risk Scanner, Quality Evaluator) is provided as SaaS / self-hosted. The hosted platform has no fixed public per-day limit (quota is confirmed together with your invite code); pricing is not listed and requires contacting sales (hello@sanityops.org).
+**Answer**: The Framework specification is free and open source (CC BY-SA 4.0); two inspection tools are open source and free — the `sanityops-inspector` skill (CC BY-SA 4.0), which is pure Markdown, runs inside your host model, and requires no additional API key, and the Inspect CLI (Apache 2.0), which requires your own LLM API key; the commercial full-featured version (Defect Inspector, Risk Scanner, Quality Evaluator) is provided as SaaS / self-hosted. The hosted platform has no fixed public per-day limit (quota is confirmed together with your invite code); pricing is not listed and requires contacting sales (hello@sanityops.org).
 
 **Source**:
 
@@ -620,7 +620,7 @@ Therefore, the Guardrail as a "shallow, fast, last layer" defense-in-depth is ne
 
 ### Q54. What is the relationship between the Inspect CLI and the Platform?
 
-**Answer**: The Inspect CLI (sanityops-cli) is the open-source command-line entry point: it uses the same inspection engine, methodology, and rule package as the inspector skill for Inspect inspection (Prompt / Skill / Tool / Cross / Permission) and Risk Explicit, runs locally, and is usable independently. The Platform is the commercial full suite (Defect Inspector, Risk Scanner, Quality Evaluator), provided as SaaS / self-hosted; there, inspection results are cross-correlated with Risk/Quality findings and archived into the version-level evidence chain. Risk Implicit and Quality checks are provided only by the Platform. The CLI can act as a client of the Platform: connected via `server.api_key` (or `SANITYOPS_API_KEY` / `SANITYOPS_BASE_URL`), it synchronizes your Logic Artifacts to the Platform as a new version, while the checks themselves still run locally and the model is always driven by the user's own credentials.
+**Answer**: The Inspect CLI (sanityops-cli) is the open-source command-line entry point: it uses the same inspection capability as the inspector skill for Inspect inspection (Prompt / Skill / Tool / Cross / Permission), Risk Explicit, draft code-contract checks, and the optional Relevance forward-mapping pass; it runs locally and is usable independently, and does not repair artifacts. The Platform is the commercial full suite (Defect Inspector, Risk Scanner, Quality Evaluator), provided as SaaS / self-hosted; there, inspection results are cross-correlated with Risk/Quality findings and archived into the version-level evidence chain. Risk Implicit and Quality checks are provided only by the Platform. The CLI can act as a client of the Platform: connected via `server.api_key` (or `SANITYOPS_API_KEY` / `SANITYOPS_BASE_URL`), it synchronizes your Logic Artifacts to the Platform as a new version, while the checks themselves still run locally and the model is always driven by the user's own credentials.
 
 **Source**:
 
@@ -629,7 +629,7 @@ Therefore, the Guardrail as a "shallow, fast, last layer" defense-in-depth is ne
 
 ### Q55. How do I download and use the Inspect CLI?
 
-**Answer**: The Inspect CLI (sanityops-cli) is open source (Apache 2.0), uses the same inspection engine and methodology as the inspector skill for Inspect inspection (including Permission) and Risk Explicit, and requires Python ≥ 3.11 and your own LLM API key. Install: install script (macOS/Linux `curl .../install.sh | bash`; Windows `irm .../install.ps1 | iex`) or `pip install sanityops-cli`, or from source. Use: `sanityops-cli init` generates `.sanityops/inspect_config.yaml` (containing the model and artifact paths); `sanityops-cli inspect` runs the shared seven-stage inspection workflow (there is no CLI-only level/depth parameter). Optional: `sanityops-cli config server.api_key` makes the CLI act as a client of the Platform for artifact synchronization; omit it to run entirely locally.
+**Answer**: The Inspect CLI (sanityops-cli) is open source (Apache 2.0), uses the same inspection capability as the inspector skill for Inspect inspection (including Permission), Risk Explicit, draft code-contract checks, and the optional Relevance forward-mapping pass, and requires Python ≥ 3.11 and your own LLM API key. Install: install script (macOS/Linux `curl .../install.sh | bash`; Windows `irm .../install.ps1 | iex`) or `pip install sanityops-cli`, or from source. Use: `sanityops-cli init` generates `.sanityops/inspect_config.yaml` (containing the model and artifact paths); `sanityops-cli inspect` runs the shared inspection workflow (there is no CLI-only level/depth parameter). Optional: `sanityops-cli config server.api_key` makes the CLI act as a client of the Platform for artifact synchronization; omit it to run entirely locally.
 
 **Source**:
 
@@ -647,7 +647,7 @@ Therefore, the Guardrail as a "shallow, fast, last layer" defense-in-depth is ne
 
 ### Q57. Can SanityOps help me fix the defects it finds in Inspect?
 
-**Answer**: On the Platform (online dashboard or PDF report), a repaired version targeting the defect is provided. But it must be emphasized: because SanityOps does not know the user's business elements, many remediation suggestions — especially numeric ones — are for reference only; after receiving SanityOps's repaired version, users must perform human review against the actual business elements before going live.
+**Answer**: SanityOps provides remediation suggestions for the defects found by Inspect, but remediation is provided only on the Platform — the open-source Inspect CLI and the `sanityops-inspector` Skill are both report-only and do not repair artifacts. On the Platform (online dashboard or PDF report), a repaired version targeting the defect is provided. But it must be emphasized: because SanityOps does not know the user's business elements, many remediation suggestions — especially numeric ones — are for reference only; after receiving SanityOps's repaired version, users must perform human review against the actual business elements before going live.
 
 ### Q58. How are the problems found by Quality and Risk fixed?
 
