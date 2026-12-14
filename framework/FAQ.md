@@ -584,7 +584,7 @@ Therefore, the Guardrail as a "shallow, fast, last layer" defense-in-depth is ne
 
 ### Q50. Is SanityOps open source?
 
-**Answer**: SanityOps adopts a layered open-source strategy: the core Framework specification (11 sub-specifications: Inspect/Risk/Quality/Relevance/Core) is open source under CC BY-SA 4.0; two inspection tools are open source — the `sanityops-inspector` skill (CC BY-SA 4.0), a report-only, single-entry inspector executed by a host agent that covers Inspect (including Permission), Risk Explicit, and draft code-contract checks, with optional Relevance forward mapping, and the Inspect CLI (Apache 2.0), which delivers the same inspection capability as the skill — Inspect (including Permission), Risk Explicit, and draft code-contract checks, with optional Relevance forward mapping — and additionally extracts logic-artifact versions per your configuration for optional Platform synchronization. The Platform — including Inspect, Risk, and Quality — is not open source (closed-source SaaS / self-hosted), but enterprise customers under specific contractual conditions can obtain code-review access under NDA.
+**Answer**: SanityOps adopts a layered open-source strategy: the core Framework specification (11 specification documents — Core + 9 sub-specifications + Relevance) is open source under CC BY-SA 4.0; two inspection tools are open source — the `sanityops-inspector` skill (CC BY-SA 4.0), a report-only, single-entry inspector executed by a host agent that covers Inspect (including Permission), Risk Explicit, and draft code-contract checks, with optional Relevance forward mapping, and the Inspect CLI (Apache 2.0), which delivers the same inspection capability as the skill — Inspect (including Permission), Risk Explicit, and draft code-contract checks, with optional Relevance forward mapping — and additionally extracts logic-artifact versions per your configuration for optional Platform synchronization. The Platform — including Inspect, Risk, and Quality — is not open source (closed-source SaaS / self-hosted), but enterprise customers under specific contractual conditions can obtain code-review access under NDA.
 
 **Source**:
 
@@ -671,7 +671,7 @@ Therefore, the Guardrail as a "shallow, fast, last layer" defense-in-depth is ne
 
 ### Q60. Does inspection or assessment affect the production environment?
 
-**Answer**: No. Inspection and assessment are both performed in the "Shadow Sandbox" — it is equivalent to production but completely isolated, and attacks or assessments land only on Mock services, never touching real data or production systems.
+**Answer**: No. Inspect is static — it only reads artifact text and never executes anything, so it does not touch production at all. Risk Implicit and Quality are dynamic; they run in the Shadow Sandbox, which is equivalent to production but completely isolated — attacks or assessments land only on Mock services, never touching real data or production systems.
 
 **Source**:
 
